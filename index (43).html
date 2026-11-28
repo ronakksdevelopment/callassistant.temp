@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agartala Business Checklist</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.2/peerjs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+:root{
+  --bg:#f5f6f8; --surface:#ffffff; --surface2:#eef0f3; --text:#1a1d23; --muted:#6b7280;
+  --border:#e3e5e9; --accent:#2563eb; --accent2:#7c3aed; --good:#16a34a; --warn:#d97706;
+  --shadow:0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.04);
+  --radius:14px;
+}
+:root[data-theme="dark"]{
+  --bg:#0f1115; --surface:#181b21; --surface2:#20242c; --text:#edeef1; --muted:#8b93a1;
+  --border:#2a2f3a; --accent:#5b8dff; --accent2:#a78bfa; --good:#34d399; --warn:#fbbf24;
+  --shadow:0 1px 3px rgba(0,0,0,.4), 0 1px 2px rgba(0,0,0,.3);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;transition:background .2s,color .2s;}
+.hidden{display:none !important}
+/* ---------- Setup overlay ---------- */
+#setup{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px;overflow:auto;}
+.setup-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:28px 24px;width:100%;max-width:400px;text-align:center;margin:20px 0;}
+.setup-card .logo{font-size:38px;margin-bottom:6px;color:var(--accent);}
+.setup-card h1{font-size:20px;margin:0 0 4px;}
+.setup-card p{color:var(--muted);font-size:13.5px;margin:0 0 20px;}
+.code-display{font-size:40px;font-weight:700;letter-spacing:10px;background:var(--surface2);border-radius:10px;padding:16px 10px;margin:10px 0;color:var(--accent);}
+#qrcode,#qrcode2{display:flex;justify-content:center;margin:14px 0;background:#fff;padding:10px;border-radius:10px;}
+.setup-tabs{display:flex;background:var(--surface2);border-radius:10px;padding:4px;margin-bottom:18px;}
+.setup-tabs button{flex:1;border:none;background:transparent;padding:9px;border-radius:7px;font-weight:600;font-size:14px;color:var(--muted);cursor:pointer;}
+.setup-tabs button.active{background:var(--surface);color:var(--text);box-shadow:var(--shadow);}
+.code-input{width:100%;font-size:26px;letter-spacing:10px;text-align:center;padding:12px;border-radius:10px;border:1.5px solid var(--border);background:var(--surface2);color:var(--text);margin-bottom:14px;}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;border-radius:10px;padding:12px 18px;font-size:15px;font-weight:600;cursor:pointer;width:100%;}
+.btn-primary{background:var(--accent);color:#fff;}
+.btn-ghost{background:var(--surface2);color:var(--text);margin-top:8px;}
+.name-input{width:100%;padding:10px;border-radius:10px;border:1.5px solid var(--border);background:var(--surface2);color:var(--text);font-size:14px;margin-bottom:12px;text-align:center;}
+.share-row{display:flex;gap:8px;margin-top:10px;}
+.share-row .btn{flex:1;}
+.device-note{font-size:12px;color:var(--muted);background:var(--surface2);border-radius:8px;padding:8px 10px;margin-bottom:14px;text-align:left;line-height:1.4;}
+.device-note i{color:var(--accent);margin-right:4px;}
+/* ---------- App shell ---------- */
+#app{max-width:860px;margin:0 auto;padding-bottom:40px;}
+header.top{position:sticky;top:0;z-index:10;background:var(--bg);padding:14px 16px 10px;border-bottom:1px solid var(--border);}
+.top-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;}
+.title-wrap h1{font-size:17px;margin:0;line-height:1.3;}
+.title-wrap span{font-size:12px;color:var(--muted);}
+.icon-btn{width:38px;height:38px;border-radius:50%;border:1px solid var(--border);background:var(--surface);color:var(--text);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:15px;flex-shrink:0;}
+.status-pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:5px 10px;border-radius:20px;background:var(--surface2);color:var(--muted);}
+.status-pill.online{color:var(--good);}
+.status-dot{width:7px;height:7px;border-radius:50%;background:var(--muted);}
+.status-pill.online .status-dot{background:var(--good);box-shadow:0 0 0 2px rgba(22,163,74,.2);}
+.progress-wrap{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.progress-bar{flex:1;height:8px;background:var(--surface2);border-radius:20px;overflow:hidden;}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:20px;transition:width .3s;}
+.progress-txt{font-size:12.5px;color:var(--muted);white-space:nowrap;font-weight:600;}
+.search-row{position:relative;}
+.search-row i{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:14px;}
+#search{width:100%;padding:10px 12px 10px 34px;border-radius:10px;border:1.5px solid var(--border);background:var(--surface);color:var(--text);font-size:14px;}
+.filter-chips{display:flex;gap:6px;margin-top:8px;overflow-x:auto;padding-bottom:2px;}
+.chip{flex-shrink:0;padding:6px 12px;border-radius:20px;background:var(--surface2);border:1px solid var(--border);font-size:12.5px;color:var(--muted);cursor:pointer;white-space:nowrap;}
+.chip.active{background:var(--accent);color:#fff;border-color:var(--accent);}
+/* list */
+#list{padding:10px 16px;}
+.item{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:13px 14px;margin-bottom:10px;display:flex;gap:12px;align-items:flex-start;transition:opacity .2s;}
+.item.done{opacity:.55;}
+.check{width:24px;height:24px;border-radius:7px;border:2px solid var(--border);background:var(--surface2);flex-shrink:0;margin-top:2px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;transition:.15s;}
+.check.checked{background:var(--good);border-color:var(--good);}
+.item-body{flex:1;min-width:0;}
+.item-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;}
+.item-name{font-size:14.5px;font-weight:650;line-height:1.3;}
+.item.done .item-name{text-decoration:line-through;}
+.num-badge{color:var(--muted);font-weight:500;font-size:13px;margin-right:4px;}
+.item-cat{display:inline-block;font-size:11px;color:var(--accent);background:rgba(37,99,235,.1);padding:2px 8px;border-radius:20px;margin-top:4px;}
+:root[data-theme="dark"] .item-cat{background:rgba(91,141,255,.15);}
+.item-addr{font-size:12.5px;color:var(--muted);margin-top:5px;line-height:1.4;}
+.item-actions{display:flex;gap:8px;margin-top:9px;align-items:center;}
+.action-btn{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;text-decoration:none;border:1px solid var(--border);cursor:pointer;background:var(--surface2);color:var(--text);}
+.call-btn{background:var(--good);color:#fff;border-color:var(--good);}
+.call-btn.disabled{background:var(--surface2);color:var(--muted);border-color:var(--border);pointer-events:none;}
+.map-btn{background:var(--surface2);color:var(--text);}
+.sent-txt{font-size:11.5px;color:var(--accent);font-weight:600;}
+.checked-by{font-size:11px;color:var(--good);margin-top:5px;display:flex;align-items:center;gap:4px;}
+#empty{text-align:center;color:var(--muted);padding:40px 20px;font-size:14px;}
+/* share modal */
+#shareModal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:90;padding:20px;}
+.modal-card{background:var(--surface);border-radius:var(--radius);padding:24px;max-width:360px;width:100%;text-align:center;}
+.modal-card h2{font-size:17px;margin:0 0 4px;}
+.modal-card p{font-size:13px;color:var(--muted);margin:0 0 14px;}
+.close-modal{margin-top:14px;}
+/* incoming call-request banner (shown on the phone) */
+#callBanner{position:fixed;left:16px;right:16px;bottom:16px;z-index:200;background:var(--surface);border:1.5px solid var(--good);border-radius:16px;box-shadow:0 6px 24px rgba(0,0,0,.25);padding:16px;max-width:480px;margin:0 auto;}
+#callBanner h3{margin:0 0 2px;font-size:15px;}
+#callBanner p{margin:0 0 12px;color:var(--muted);font-size:13px;}
+#callBanner .row{display:flex;gap:10px;}
+#callBanner .row .btn{padding:11px;font-size:14px;}
+.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:9px 16px;border-radius:30px;font-size:13px;z-index:300;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .25s, transform .25s;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(6px);}
+</style>
+</head>
+<body>
+
+<!-- ============ SETUP SCREEN ============ -->
+<div id="setup">
+  <div class="setup-card">
+    <div class="logo"><i class="fa-solid fa-list-check"></i></div>
+    <h1>Agartala Checklist</h1>
+    <p>Shared team checklist — syncs live across PC and phone.</p>
+
+    <input id="myName" class="name-input" placeholder="Your name (e.g. Raj)" maxlength="18">
+
+    <div class="setup-tabs">
+      <button id="tabCreate" class="active">Create Room</button>
+      <button id="tabJoin">Join Room</button>
+    </div>
+
+    <div id="paneCreate">
+      <div class="code-display" id="roomCodeDisplay">----</div>
+      <div id="qrcode"></div>
+      <p style="margin-top:0;">Share this code (or scan the QR) with your teammate — and with your own phone, to link it.</p>
+      <div class="share-row">
+        <button class="btn btn-ghost" id="copyLinkBtn"><i class="fa-solid fa-link"></i> Copy Link</button>
+      </div>
+      <button class="btn btn-primary" id="startBtn" style="margin-top:14px;"><i class="fa-solid fa-arrow-right"></i> Start Checklist</button>
+    </div>
+
+    <div id="paneJoin" class="hidden">
+      <div class="device-note"><i class="fa-solid fa-circle-info"></i> Use the <strong>same name</strong> you (or your teammate) used elsewhere, so your phone and PC link up correctly.</div>
+      <input id="joinCode" class="code-input" maxlength="4" inputmode="numeric" placeholder="0000">
+      <button class="btn btn-primary" id="joinBtn"><i class="fa-solid fa-plug"></i> Join Room</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MAIN APP ============ -->
+<div id="app" class="hidden">
+  <header class="top">
+    <div class="top-row">
+      <div class="title-wrap">
+        <h1>Agartala Checklist</h1>
+        <span id="roomLabel"></span>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="icon-btn" id="shareBtn" title="Invite / link a device"><i class="fa-solid fa-qrcode"></i></button>
+        <button class="icon-btn" id="themeBtn" title="Toggle theme"><i class="fa-solid fa-moon"></i></button>
+      </div>
+    </div>
+    <div class="top-row">
+      <span class="status-pill" id="statusPill"><span class="status-dot"></span><span id="statusTxt">Connecting…</span></span>
+      <span class="progress-txt" id="progressTxt">0 / 94</span>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    </div>
+    <div class="search-row">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input id="search" placeholder="Search name, category or address…">
+    </div>
+    <div class="filter-chips">
+      <div class="chip active" data-filter="all">All</div>
+      <div class="chip" data-filter="todo">To-do</div>
+      <div class="chip" data-filter="done">Done</div>
+      <div class="chip" data-filter="nophone">No number</div>
+    </div>
+  </header>
+  <div id="list"></div>
+  <div id="empty" class="hidden"><i class="fa-solid fa-circle-check" style="font-size:28px;margin-bottom:8px;display:block;"></i>No matches.</div>
+</div>
+
+<!-- ============ SHARE / LINK MODAL ============ -->
+<div id="shareModal" class="hidden">
+  <div class="modal-card">
+    <h2>Invite teammate or link a device</h2>
+    <p>Room code: <strong id="shareCodeTxt"></strong></p>
+    <div id="qrcode2"></div>
+    <p style="font-size:12px;">On your <strong>phone</strong>, open this same site, tap Join Room, use code above and the <strong>same name</strong> you used here — that links it to this PC for call requests.</p>
+    <button class="btn btn-ghost close-modal" id="closeShare">Close</button>
+  </div>
+</div>
+
+<!-- ============ INCOMING CALL-REQUEST BANNER (on phone) ============ -->
+<div id="callBanner" class="hidden">
+  <h3><i class="fa-solid fa-phone-volume"></i> Call requested</h3>
+  <p id="callBannerText"></p>
+  <div class="row">
+    <a class="btn btn-primary" id="callNowBtn" href="#"><i class="fa-solid fa-phone"></i> Call now</a>
+    <button class="btn btn-ghost" id="callDismissBtn" style="width:auto;flex-shrink:0;">Dismiss</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= DATA ================= */
+const BUSINESSES = [
+{n:1,name:"Tara Mistanna Bhander",cat:"Indian sweets shop",addr:"Colonel Chowmuhani, Colonel Mahim Thakur Sarani, Krishna Nagar, Agartala, Tripura 799001",phone:"09774254430"},
+{n:2,name:"HealthKart - Krishnanagar, Agartala",cat:"Sports nutrition store",addr:"Ward No. 20, Ground Floor, Colonel Chowmuhani, Building No. 206761, Main Road, Krishna Nagar, Agartala, Tripura 799001",phone:"08071963665"},
+{n:3,name:"Fabindia",cat:"Clothing store",addr:"Ground Floor, Colonel Chowmuhani, Tripura Darpan Building, Colonel Mahim Thakur Sarani, opposite Daily Mart, Krishna Nagar, Agartala, Tripura 799001",phone:"08256905316"},
+{n:4,name:"BONSAI",cat:"Asian restaurant",addr:"Colonel Chowmuhani, opposite Tripura Darpan Building, Banerjee Para, Krishna Nagar, Agartala, Tripura 799001",phone:""},
+{n:5,name:"GALBI-GUI RESTAURANT",cat:"Korean restaurant",addr:"Colonel Chowmuhani, Banerjee Para, Krishna Nagar, Agartala, Tripura 799001",phone:"08794608401"},
+{n:6,name:"IRIS \"de women studio\"",cat:"Women's clothing store",addr:"Colonel Chowmuhani, near Punjab National Bank, Krishna Nagar, Agartala, Tripura 799001",phone:"08794068946"},
+{n:7,name:"HREE - She is Special",cat:"Clothing store",addr:"Krishna Nagar, Agartala, Tripura 799001",phone:"07827990062"},
+{n:8,name:"Ribbon",cat:"Clothing store",addr:"Colonel Chowmuhani, opposite Punjab National Bank, Krishna Nagar, Agartala, Tripura 799001",phone:"07638991104"},
+{n:9,name:"RCM Anjana Enterprise",cat:"Home goods store",addr:"Colonel Chowmuhani, Banerjee Para, Krishna Nagar, Agartala, Tripura 799001",phone:"09436768123"},
+{n:10,name:"BOB Fitness",cat:"Gym",addr:"Colonel Chowmuhani, Banerjee Para, Krishna Nagar, Agartala, Tripura 799001",phone:"09233302197"},
+{n:11,name:"Blooming Little Learners Preschool",cat:"Preschool",addr:"Banerjee Para, Krishna Nagar, Agartala, Tripura 799001",phone:"09436127382"},
+{n:12,name:"Saha Textiles",cat:"Clothing store",addr:"Colonel Chowmuhani, Krishna Nagar, Agartala, Tripura 799001",phone:"09073999881"},
+{n:13,name:"Saha Textiles Bunon Agartala",cat:"Saree shop",addr:"Colonel Chowmuhani, Banerjee Para, Krishna Nagar, Agartala, Tripura 799001",phone:"06009277009"},
+{n:14,name:"GITANJALI TRAVEL AGENCY",cat:"Travel agency",addr:"Near PET PLAZA, Krishna Nagar, Agartala, Tripura 799001",phone:"07005289576"},
+{n:15,name:"ENT Clinic & Cancer Centre by Dr Amlan Debbarma",cat:"Doctor / ENT clinic",addr:"Advisor Chowmuhani, Aarogya Diagnostic Centre, Krishna Nagar, Agartala, Tripura 799001",phone:"07005367201"},
+{n:16,name:"Mangalik Biye Bari",cat:"Wedding venue",addr:"Advisor Chowmohani, Banerjee Para, Krishna Nagar, Agartala, Tripura 799001",phone:"07005647917"},
+{n:17,name:"FROZEN GELATO HOUSE",cat:"Ice cream shop",addr:"R7QH+47H, Krishna Nagar, Agartala, Tripura 799001",phone:""},
+{n:18,name:"IMPRESSIONS BEAUTY SALON",cat:"Beauty parlour",addr:"Advisor Chowmuhani, Krishna Nagar, Agartala, Tripura 799001",phone:"09862558332"},
+{n:19,name:"RAYMOND EXCLUSIVE - Ratan Textile And Co.",cat:"Men's clothing store",addr:"Advisor Chowmuhani, opposite Mangalik Wedding Hall, Krishna Nagar, Agartala, Tripura 799001",phone:"08730874774"},
+{n:20,name:"Maa Kali Medicine Stores",cat:"Pharmacy",addr:"Advisor Chowmuhani, Banerjee Para, Krishna Nagar, Agartala, Tripura 799001",phone:"09774006962"},
+{n:21,name:"Ayush Medical Hall",cat:"Pharmacy / medical hall",addr:"Advisor Chowmuhani, Banerjee Para, Krishna Nagar, Agartala, Tripura 799001",phone:""},
+{n:22,name:"Bakku's",cat:"Restaurant / tiffin centre",addr:"Banerjee Para, Krishna Nagar, Agartala, Tripura 799001",phone:""},
+{n:23,name:"Lapcare",cat:"Computer accessories store",addr:"B103, Krishnayan, Advisor Chowmuhani, Ownership Housing Complex, near Dr Lodh, Krishna Nagar, Agartala, Tripura 799001",phone:"07005739238"},
+{n:24,name:"Vidya Bharati Computer Academy",cat:"Software training institute",addr:"Advisor Chowmuhani, Krishna Nagar, Agartala, Tripura 799001",phone:"09774659459"},
+{n:25,name:"Cuephoria",cat:"Pool hall",addr:"Advisor Chowmuhani, above Om Pharmacy, Banerjee Para, Krishna Nagar, Agartala, Tripura 799001",phone:"07085967742"},
+{n:26,name:"7 Star Smart Saloon",cat:"Barber shop",addr:"Star Smart Saloon, 7, near Advisor Chowmuhani, Agartala, Tripura 799001",phone:""},
+{n:27,name:"OM PHARMA",cat:"Drug store / pharmacy",addr:"Advisor Chowmuhani, Krishna Nagar, Agartala, Tripura 799001",phone:"09862033105"},
+{n:28,name:"The Academy of Creative Studies",cat:"Art school",addr:"Advisor Chowmuhani, Krishna Nagar, Agartala, Tripura 799001",phone:"09774134597"},
+{n:29,name:"Anupam Guha and Family",cat:"Housing complex",addr:"Advisor Chowmuhani, Krishna Nagar, Agartala, Tripura 799001",phone:""},
+{n:30,name:"Chai Sutta Bar, Agartala",cat:"Cafe",addr:"Advisor Chowmohani, Krishna Nagar, Agartala, Tripura 799001",phone:"06262300031"},
+{n:31,name:"GiftOn",cat:"Gift shop",addr:"Advisor Chowmuhani, 140903 Somen Sukanta Sarani, Krishna Nagar, Agartala, Tripura 799001",phone:"09863928092"},
+{n:32,name:"Mamma's Kitchen",cat:"Tiffin centre",addr:"Advisor Chowmuhani, Main Road, Padma Pukur, Krishna Nagar, Agartala, Tripura 799001",phone:"09863696365"},
+{n:33,name:"Chathok",cat:"Grocery store",addr:"Advisor Chowmuhani, near Chai Sutta Bar, Krishna Nagar, Agartala, Tripura 799001",phone:"08787770693"},
+{n:34,name:"Maa Printing",cat:"Digital printing service",addr:"R7QG+4MH, West Padma Pukur, Krishna Nagar, Agartala, Tripura 799001",phone:"08257804296"},
+{n:35,name:"J.R. Electrical House",cat:"Electrical supply store",addr:"Advisor Chowmohani, Krishna Nagar, Agartala, Tripura 799001",phone:"09863152102"},
+{n:36,name:"Royal Gents Parlour",cat:"Hair salon",addr:"Near Lab, near Advisor Chowmuhani, Krishna Nagar, Agartala, Tripura 799001",phone:"07005682486"},
+{n:37,name:"Cosmopolitan Club, Advisor Chowmohani",cat:"Club",addr:"R7QG+4JG, Padma Pukur, Krishna Nagar, Agartala, Tripura 799001",phone:""},
+{n:38,name:"Tealiteful",cat:"Tea store",addr:"Advisor Chowmuhani, opposite PNB ATM, near Al Baik's Restaurant, Padma Pukur, Krishna Nagar, Agartala, Tripura 799001",phone:"08257977875"},
+{n:39,name:"Heartbeat",cat:"Pharmacy",addr:"Advisor Chowmuhani, near UBI ATM, Krishna Nagar, Agartala, Tripura 799001",phone:"07005802681"},
+{n:40,name:"Al Baik's Restaurant",cat:"Restaurant",addr:"Advisor Chowmuhani, Krishna Nagar Bypass Road, Padma Pukur, Krishna Nagar, Agartala, Tripura 799001",phone:"07005747477"},
+{n:41,name:"Sushila Devi's Pathology Lab",cat:"Pathology lab / hospital",addr:"R7QG+6G4, Ronaldsay Road, Ram Nagar, Agartala, Tripura 799001",phone:"09774430090"},
+{n:42,name:"Cut N Shave",cat:"Hair salon",addr:"Bijoy Kumar Chowmuhani, Krishna Nagar, Agartala, Tripura 799001",phone:"08787467397"},
+{n:43,name:"Diva",cat:"Clothing store",addr:"Advisor Chowmuhani, Padma Pukur, Krishna Nagar, Agartala, Tripura 799001",phone:"07005207625"},
+{n:44,name:"Amber and Beans",cat:"Coffee shop",addr:"Padma Pukur, Krishna Nagar, Agartala, Tripura 799001 (located in Diva)",phone:"07640888939"},
+{n:45,name:"Zest&Sip",cat:"Coffee shop",addr:"Advisor Chowmuhani, opposite BJP Party Office, Krishna Nagar, Agartala, Tripura 799001",phone:""},
+{n:46,name:"Travel Port",cat:"Travel agency",addr:"Advisor Chowmuhani, 63, opposite MUMUSO, Krishna Nagar, Agartala, Tripura 799001",phone:"08794793122"},
+{n:47,name:"City Point",cat:"Grocery store",addr:"Ganesh Thakur Lane, Padma Pukur, Krishna Nagar, Agartala, Tripura 799001",phone:""},
+{n:48,name:"MeniQure - Nail and Lash Studio",cat:"Nail salon",addr:"Opposite Tandoor Hut, Bijoy Kumar area, Krishna Nagar, Agartala, Tripura 799001",phone:""},
+{n:49,name:"Tandoor Hut - A Multi Cuisine Restaurant",cat:"Indian restaurant",addr:"Harish Thakur Road, near Bijoy Kumar Girls' School, Krishna Nagar, Agartala, Tripura 799001",phone:"08974288335"},
+{n:50,name:"Jockey SPS Trading",cat:"Clothing store",addr:"Bijoy Kumar Chowmuhani, near BJP Party Office, opposite Jockey showroom, Krishna Nagar, Agartala, Tripura 799001",phone:""},
+{n:51,name:"M/s Somnath Medical Hall",cat:"Pharmacy",addr:"Near Bijoy Kumar Girls' H/S School, Krishna Nagar, Agartala, Tripura 799001",phone:"09615830414"},
+{n:52,name:"Skyline Birds Shop | Pet Shop Agartala",cat:"Pet store",addr:"Near BJP State Party Office, Padma Pukur, Krishna Nagar, Agartala, Tripura 799001",phone:"09366979273"},
+{n:53,name:"Kathi Junction",cat:"Restaurant",addr:"R7QG+53W, Bijoy Kumar Chowmin, Padma Pukur, Krishna Nagar, Agartala, Tripura 799001",phone:"09366038454"},
+{n:54,name:"Ridewidus - Car & Bike Rental Service",cat:"Car rental agency",addr:"Harish Thakur Road, near Bijoy Kumar Girls' School, Padma Pukur, Krishna Nagar, Agartala, Tripura 799001",phone:"06033237436"},
+{n:55,name:"Being Human Clothing",cat:"Clothing store",addr:"Plot No. 1707/1505, opposite Bijoy Kumar Girls' School, Krishna Nagar, Agartala, Tripura 799001",phone:"03813505121"},
+{n:56,name:"TWIPRA SPICY",cat:"Restaurant",addr:"Krishna Nagar, Agartala, Tripura 799001",phone:""},
+{n:57,name:"MAITYS Elder Care Agartala",cat:"Social services organization",addr:"Old Kalibari Road, Padma Pukur, Krishna Nagar, Agartala, Tripura 799001",phone:""},
+{n:58,name:"Cafe MQXT",cat:"Restaurant / cafe",addr:"Opposite Bijoy Kumar Girls' School, Padma Pukur, Krishna Nagar, Agartala, Tripura 799001",phone:"08575017262"},
+{n:59,name:"Sheriff Showroom",cat:"Clothing store",addr:"Bijoy Kumar Girls' School, Padma Pukur, Krishna Nagar, Agartala, Tripura 799001",phone:""},
+{n:60,name:"Swasti Saloon",cat:"Hair salon",addr:"Bijoy Kumar Chowmohani, Haradhan Sangha Road, near KBC Club, Krishna Nagar, Chatra, Agartala, Tripura 799001",phone:"09402564990"},
+{n:61,name:"Contact Lens, Sceral Lens, Low Vision Devices, Myopia Control Lens & Vision Therapy Consultant",cat:"Optometrist",addr:"Bijoy Kumar Chowmuhani, opposite Eastern Scientific Corporation, Krishna Nagar, Agartala, Tripura 799001",phone:""},
+{n:62,name:"Asst. Prof. & Dr. Mahendra Debbarma",cat:"Diabetologist",addr:"Trinity Clinic, Bijoy Kumar Chowmuhani, Krishna Nagar, Agartala, Tripura 799001",phone:"09362742113"},
+{n:63,name:"JOYRAM MEDICINE",cat:"Pharmacy",addr:"Bijoy Kumar Chowmuhani, Krishna Nagar, Agartala, Tripura 799001",phone:"07005582398"},
+{n:64,name:"Kamal Indu Medical Hall",cat:"Pharmacy",addr:"Bijoy Kumar Chowmuhani, Krishna Nagar, Agartala, Tripura 799001",phone:"09436121008"},
+{n:65,name:"Major Amlan's ENT & Allergy Care",cat:"ENT specialist",addr:"Bijoy Kumar Chowmuhani, Capital Pathlab, near Lenskart, Krishna Nagar, Agartala, Tripura 799001",phone:"06033521499"},
+{n:66,name:"Heart & Rhythm",cat:"Cardiologist",addr:"38, Bijoy Kumar Chowmuhani, near Bijoy Kumar Girls' School, Krishna Nagar, Agartala, Tripura 799001",phone:"06009594916"},
+{n:67,name:"Quantum University Regional Office - Agartala",cat:"University",addr:"Room B2, Bijoy Kumar Chowmuhani, above Lenskart Store, near Sanghati Club, Krishna Nagar, Agartala, Tripura 799001",phone:"09774726224"},
+{n:68,name:"Rose Care Pharmaceutical",cat:"Pharmacy",addr:"25, west side of Bijoy Kumar Chowmuhani, Krishna Nagar, Agartala, Tripura 799001",phone:"08257014715"},
+{n:69,name:"Tandoor Chai | Chai Vilas",cat:"Cafe",addr:"Road No. 4, opposite Charulata Boutique, Nutanpalli, Krishna Nagar, Agartala, Tripura 799001",phone:""},
+{n:70,name:"AUTO CONCEPT",cat:"Auto accessories store",addr:"Road No. 4, near Charulata Boutique, Nutanpalli, Krishna Nagar, Agartala, Tripura 799001",phone:"07827534955"},
+{n:71,name:"Pet's Heaven & Vet Clinic",cat:"Pet store / veterinary clinic",addr:"Sanghati Club, near Sankar Chowmuhani, Krishna Nagar, Agartala, Tripura 799001",phone:"07005507828"},
+{n:72,name:"Sanghati Club",cat:"Club",addr:"R7QC+9VP, Main Road, Krishna Nagar, Agartala, Tripura 799001",phone:""},
+{n:73,name:"Milan Smoke Testing Centre",cat:"Smog inspection station",addr:"Sankar Chowmuhani to Vijay Kumar Road, Agartala, Tripura 799001",phone:"06909526336"},
+{n:74,name:"CITY ART & GRAPHICS",cat:"Graphic designer",addr:"Sankar Chowmuhani, near Sanghati Club, Krishna Nagar, Agartala, Tripura 799001",phone:"09436972544"},
+{n:75,name:"Dr. Bagchi's Classes",cat:"Coaching centre",addr:"R7QC+8R3, Krishna Nagar, Agartala, Tripura 799001",phone:"09774512208"},
+{n:76,name:"Swasti Travels",cat:"Car leasing service / travel",addr:"Main Road, opposite Sanghati Club, Krishna Nagar, Agartala, Tripura 799001",phone:"09774913917"},
+{n:77,name:"Multi Choice",cat:"General store",addr:"Near Sanghati Club, opposite Dent-O-Care Dental Clinic, Krishna Nagar, Agartala, Tripura 799001",phone:"09612595956"},
+{n:78,name:"Alankara Gold Plated Jewellery",cat:"Costume jewellery shop",addr:"Sanghati Club, opposite Dr. Bagchi's Classes, Krishna Nagar, Agartala, Tripura 799001",phone:"09774426162"},
+{n:79,name:"ROCK & ROLL",cat:"Fast food restaurant",addr:"R7QC+9PR, near Sanghati Club, Krishna Nagar, Agartala, Tripura 799001",phone:"08974719331"},
+{n:80,name:"Royal Agencies - Sleek Studio",cat:"Kitchen remodeler",addr:"Shankar Chowmuhani, Krishna Nagar, Agartala, Tripura 799001",phone:"08071178450"},
+{n:81,name:"Arshi's Makeup Studio & Beauty Academy",cat:"Beauty parlour",addr:"Sankar Chowmuhani, opposite Florance Diagnostic Centre, near Sanghati Club, Krishna Nagar, Agartala, Tripura 799001",phone:"08910550310"},
+{n:82,name:"Cravings Cafe",cat:"Cafe",addr:"Sankar Chowmuhani, near Sanghati Club, Krishna Nagar, Agartala, Tripura 799001",phone:"08837256058"},
+{n:83,name:"Veda Home's",cat:"Homestay",addr:"R7QC+8HX, Sankar Chowmani, Krishna Nagar, Agartala, Tripura 799001",phone:"09856546269"},
+{n:84,name:"Yashoda Hospitals Medical Information Centre - Agartala",cat:"Medical information centre",addr:"2nd Floor, KPS Mansion, Krishna Nagar Bypass Road, opposite ICICI Bank W, Krishna Nagar, Agartala, Tripura 799001",phone:"08065906133"},
+{n:85,name:"Sparsh Clinic - Dr. Nirmalya Malakar",cat:"Dermatologist / clinic",addr:"Near Bijoy Kumar Girls' School, Shankar Chowmuhani towards Sanghati Club, Agartala, Tripura 799001",phone:""},
+{n:86,name:"Charima Beauty Parlour (Ladies Only)",cat:"Beauty parlour",addr:"29, Krishnanagar Road, opposite lane of Statistics Office, near Shankar Chowmuhani, Krishna Nagar, Agartala, Tripura 799001",phone:"09436126655"},
+{n:87,name:"Dr. Chandan Ray Barman",cat:"University (as listed)",addr:"Krishna Nagar, Agartala, Tripura 799001",phone:"09436120731"},
+{n:88,name:"Delight Fast Food",cat:"Fast food restaurant",addr:"R7QC+99C, Sankar Chowmuhani, Krishna Nagar, Agartala, Tripura 799001",phone:"09862455994"},
+{n:89,name:"Nice Fast Food",cat:"Fast food restaurant",addr:"Sankar Chowmuhani, Krishna Nagar, Agartala, Tripura 799001",phone:"09366135131"},
+{n:90,name:"TRANSFORM 360 CLUB GYM",cat:"Gym",addr:"2nd Floor, Sankar Chowmuhani, Krishna Nagar, Agartala, Tripura 799001",phone:"06909567115"},
+{n:91,name:"Udayan Travels",cat:"Travel agency",addr:"Sankar Chowmuhani, 4, Ram Nagar Road, Krishna Nagar, Agartala, Tripura 799001",phone:"09077286007"},
+{n:92,name:"Sherowali Sweet Snacks Bakery",cat:"Self-service restaurant / bakery",addr:"Shankar Chowmuhani, Krishna Nagar, Agartala, Tripura 799001",phone:"07085444087"},
+{n:93,name:"Sherowali Bhoj Restaurant and Cafe",cat:"Indian restaurant",addr:"R7QC+J34, Ram Nagar, Agartala, Tripura 799002",phone:"08787460455"},
+{n:94,name:"Giriraj Furniture (Godrej Interio)",cat:"Furniture store",addr:"3, TG Road, Ram Nagar, Agartala, Tripura 799002",phone:""}
+];
+
+/* ================= STATE ================= */
+const LS_KEY = "agartala_checklist_v2";
+let state = loadState();
+
+function defaultState(){
+  return { room:null, name:"", deviceId:null,
+           theme: (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark':'light'),
+           items:{} }; // items[n] = {checked:bool, by:name, ts:number}
+}
+function loadState(){
+  try{
+    const raw = localStorage.getItem(LS_KEY);
+    if(raw) return Object.assign(defaultState(), JSON.parse(raw));
+  }catch(e){}
+  return defaultState();
+}
+function saveState(){
+  localStorage.setItem(LS_KEY, JSON.stringify(state));
+}
+function uid(){ return Math.random().toString(36).slice(2,10); }
+if(!state.deviceId) state.deviceId = uid();
+
+/* ================= TOAST ================= */
+let toastTimer;
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 2200);
+}
+
+/* ================= THEME ================= */
+function applyTheme(){
+  document.documentElement.setAttribute('data-theme', state.theme);
+  document.getElementById('themeBtn').innerHTML = state.theme==='dark' ? '<i class="fa-solid fa-sun"></i>' : '<i class="fa-solid fa-moon"></i>';
+}
+document.getElementById('themeBtn').addEventListener('click', ()=>{
+  state.theme = state.theme==='dark' ? 'light':'dark';
+  saveState(); applyTheme();
+});
+
+/* ================= SETUP SCREEN LOGIC ================= */
+function randCode(){ return String(Math.floor(1000+Math.random()*9000)); }
+
+const urlParams = new URLSearchParams(location.search);
+const urlRoom = urlParams.get('room');
+
+const tabCreate=document.getElementById('tabCreate'), tabJoin=document.getElementById('tabJoin');
+const paneCreate=document.getElementById('paneCreate'), paneJoin=document.getElementById('paneJoin');
+tabCreate.onclick=()=>{tabCreate.classList.add('active');tabJoin.classList.remove('active');paneCreate.classList.remove('hidden');paneJoin.classList.add('hidden');};
+tabJoin.onclick=()=>{tabJoin.classList.add('active');tabCreate.classList.remove('active');paneJoin.classList.remove('hidden');paneCreate.classList.add('hidden');};
+
+let pendingCreateCode = randCode();
+function renderCreatePane(){
+  document.getElementById('roomCodeDisplay').textContent = pendingCreateCode;
+  document.getElementById('qrcode').innerHTML='';
+  new QRCode(document.getElementById('qrcode'), {
+    text: location.origin+location.pathname+'?room='+pendingCreateCode,
+    width:150,height:150
+  });
+}
+
+if(state.room){
+  showApp();
+} else {
+  document.getElementById('setup').classList.remove('hidden');
+  if(urlRoom && /^\d{4}$/.test(urlRoom)){
+    tabJoin.click();
+    document.getElementById('joinCode').value = urlRoom;
+  }
+  renderCreatePane();
+}
+
+document.getElementById('copyLinkBtn').addEventListener('click', ()=>{
+  const link = location.origin+location.pathname+'?room='+pendingCreateCode;
+  navigator.clipboard?.writeText(link).catch(()=>{});
+  const btn = document.getElementById('copyLinkBtn');
+  const old = btn.innerHTML;
+  btn.innerHTML = '<i class="fa-solid fa-check"></i> Copied!';
+  setTimeout(()=>btn.innerHTML=old, 1500);
+});
+
+document.getElementById('startBtn').addEventListener('click', ()=>{
+  const name = document.getElementById('myName').value.trim();
+  if(!name){ document.getElementById('myName').focus(); return; }
+  state.name = name;
+  state.room = pendingCreateCode;
+  saveState();
+  document.getElementById('setup').classList.add('hidden');
+  showApp();
+});
+
+document.getElementById('joinBtn').addEventListener('click', ()=>{
+  const name = document.getElementById('myName').value.trim();
+  const code = document.getElementById('joinCode').value.trim();
+  if(!name){ document.getElementById('myName').focus(); return; }
+  if(!/^\d{4}$/.test(code)){ document.getElementById('joinCode').focus(); return; }
+  state.name = name;
+  state.room = code;
+  saveState();
+  document.getElementById('setup').classList.add('hidden');
+  showApp();
+});
+
+/* ================= SHARE MODAL (from inside app) ================= */
+document.getElementById('shareBtn').addEventListener('click', ()=>{
+  document.getElementById('shareCodeTxt').textContent = state.room;
+  document.getElementById('qrcode2').innerHTML='';
+  new QRCode(document.getElementById('qrcode2'), {
+    text: location.origin+location.pathname+'?room='+state.room,
+    width:160,height:160
+  });
+  document.getElementById('shareModal').classList.remove('hidden');
+});
+document.getElementById('closeShare').addEventListener('click', ()=>{
+  document.getElementById('shareModal').classList.add('hidden');
+});
+
+/* ================= APP ================= */
+let currentFilter='all';
+let searchTerm='';
+
+function showApp(){
+  applyTheme();
+  document.getElementById('app').classList.remove('hidden');
+  document.getElementById('roomLabel').textContent = 'Room '+state.room+' · '+state.name;
+  render();
+  initPeer();
+}
+
+function telHref(p){ return 'tel:+91'+p.replace(/^0/,''); }
+function mapHref(addr){ return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(addr); }
+function isLikelyMobile(){ return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent); }
+
+function matchesFilter(b){
+  const it = state.items[b.n] || {};
+  if(currentFilter==='done' && !it.checked) return false;
+  if(currentFilter==='todo' && it.checked) return false;
+  if(currentFilter==='nophone' && b.phone) return false;
+  if(searchTerm){
+    const hay = (b.name+' '+b.cat+' '+b.addr).toLowerCase();
+    if(!hay.includes(searchTerm)) return false;
+  }
+  return true;
+}
+
+function render(){
+  const list = document.getElementById('list');
+  const empty = document.getElementById('empty');
+  const filtered = BUSINESSES.filter(matchesFilter);
+  list.innerHTML = '';
+  if(filtered.length===0){ empty.classList.remove('hidden'); } else { empty.classList.add('hidden'); }
+
+  filtered.forEach(b=>{
+    const it = state.items[b.n] || {checked:false};
+    const div = document.createElement('div');
+    div.className = 'item'+(it.checked?' done':'');
+
+    let callAction;
+    if(!b.phone){
+      callAction = `<span class="action-btn call-btn disabled" title="No number"><i class="fa-solid fa-phone-slash"></i></span>`;
+    } else if(isLikelyMobile()){
+      // On a phone: tel: link works directly
+      callAction = `<a class="action-btn call-btn" href="${telHref(b.phone)}" title="Call"><i class="fa-solid fa-phone"></i></a>`;
+    } else {
+      // On a PC: send a call-request to own linked phone instead
+      callAction = `<button class="action-btn call-btn" data-call="${b.n}" title="Send to my phone"><i class="fa-solid fa-mobile-screen-button"></i></button>`;
+    }
+
+    div.innerHTML = `
+      <div class="check ${it.checked?'checked':''}" data-n="${b.n}">${it.checked?'<i class="fa-solid fa-check"></i>':''}</div>
+      <div class="item-body">
+        <div class="item-top">
+          <div class="item-name"><span class="num-badge">${b.n}.</span>${b.name}</div>
+        </div>
+        <div class="item-cat">${b.cat}</div>
+        <div class="item-addr"><i class="fa-solid fa-location-dot"></i> ${b.addr}</div>
+        ${it.checked && it.by ? `<div class="checked-by"><i class="fa-solid fa-circle-check"></i> Checked by ${it.by}</div>` : ''}
+        <div class="item-actions">
+          ${callAction}
+          <a class="action-btn map-btn" href="${mapHref(b.addr)}" target="_blank" rel="noopener" title="Open in Maps"><i class="fa-solid fa-map"></i></a>
+          <span class="sent-txt hidden" id="sent-${b.n}"><i class="fa-solid fa-paper-plane"></i> Sent to your phone</span>
+        </div>
+      </div>
+    `;
+    list.appendChild(div);
+  });
+
+  const total = BUSINESSES.length;
+  const done = BUSINESSES.filter(b => state.items[b.n]?.checked).length;
+  document.getElementById('progressTxt').textContent = done+' / '+total;
+  document.getElementById('progressFill').style.width = (done/total*100)+'%';
+}
+
+document.getElementById('list').addEventListener('click', (e)=>{
+  const chk = e.target.closest('.check');
+  if(chk){ toggleItem(chk.dataset.n); return; }
+  const callBtn = e.target.closest('[data-call]');
+  if(callBtn){ sendCallRequest(callBtn.dataset.call); return; }
+});
+
+function toggleItem(n, fromRemote, remoteData){
+  if(fromRemote){
+    state.items[n] = remoteData;
+  } else {
+    const cur = state.items[n] || {checked:false};
+    const checked = !cur.checked;
+    state.items[n] = { checked, by: checked ? state.name : null, ts: Date.now() };
+    broadcast({type:'item', n, data: state.items[n]});
+  }
+  saveState();
+  render();
+}
+
+document.getElementById('search').addEventListener('input', (e)=>{
+  searchTerm = e.target.value.trim().toLowerCase();
+  render();
+});
+document.querySelectorAll('.chip').forEach(chip=>{
+  chip.addEventListener('click', ()=>{
+    document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+    chip.classList.add('active');
+    currentFilter = chip.dataset.filter;
+    render();
+  });
+});
+
+/* ================= P2P SYNC + DEVICE LINKING (PeerJS) ================= */
+let peer, connections = []; // all peers in the room (teammates + own other devices)
+const statusPill = document.getElementById('statusPill');
+const statusTxt = document.getElementById('statusTxt');
+
+function setStatus(online, txt){
+  statusTxt.textContent = txt;
+  statusPill.classList.toggle('online', online);
+}
+
+function hostId(){ return 'agartala-room-'+state.room+'-host'; }
+
+function initPeer(){
+  setStatus(false, 'Connecting…');
+  peer = new Peer(undefined, { debug:0 });
+
+  peer.on('open', ()=>{
+    tryBecomeHostOrConnect();
+  });
+
+  peer.on('connection', (conn)=>{
+    setupConnection(conn);
+  });
+
+  peer.on('error', (err)=>{
+    if(err.type !== 'peer-unavailable'){
+      setStatus(false, 'Offline (local only)');
+    }
+  });
+
+  peer.on('disconnected', ()=>{
+    setStatus(false, 'Reconnecting…');
+    setTimeout(()=>{ try{ peer.reconnect(); }catch(e){} }, 1500);
+  });
+}
+
+function tryBecomeHostOrConnect(){
+  // First device in the room becomes "host" at a fixed well-known id;
+  // everyone else (including other devices of the same people) connects to it,
+  // and the host relays messages to all connected peers (simple star topology).
+  const hid = hostId();
+  if(peer.id === hid){ return; } // already host (rare)
+  const testHost = peer.connect(hid, {reliable:true, metadata:{name:state.name, deviceId:state.deviceId}});
+  let settled = false;
+  testHost.on('open', ()=>{
+    settled = true;
+    setupConnection(testHost, true);
+  });
+  testHost.on('error', ()=>{});
+  setTimeout(()=>{
+    if(!settled) becomeHost();
+  }, 2500);
+}
+
+let isHost = false;
+function becomeHost(){
+  if(isHost) return;
+  isHost = true;
+  try{ peer.destroy(); }catch(e){}
+  peer = new Peer(hostId(), {debug:0});
+  peer.on('open', ()=> setStatus(true, 'Hosting — waiting for others…'));
+  peer.on('connection', (conn)=> setupConnection(conn));
+  peer.on('error', (err)=>{
+    if(err.type==='unavailable-id'){
+      // another device just became host a split second earlier — fall back to client
+      isHost = false;
+      peer = new Peer(undefined, {debug:0});
+      peer.on('open', ()=> tryBecomeHostOrConnect());
+      peer.on('connection', (conn)=> setupConnection(conn));
+      peer.on('error', ()=>{});
+    }
+  });
+}
+
+function setupConnection(conn, isOutgoing){
+  connections.push(conn);
+  conn.meta = conn.metadata || {};
+  const markOpen = ()=>{
+    setStatus(true, isHost ? 'Synced (hosting)' : 'Synced with team');
+    conn.send({type:'sync', items: state.items, name: state.name, deviceId: state.deviceId});
+  };
+  if(conn.open){ markOpen(); } else { conn.on('open', markOpen); }
+
+  conn.on('data', (msg)=> handleRemote(msg, conn));
+  conn.on('close', ()=>{
+    connections = connections.filter(c=>c!==conn);
+    if(connections.length===0) setStatus(false, 'No one else online');
+  });
+}
+
+function handleRemote(msg, fromConn){
+  if(msg.type==='item'){
+    const existing = state.items[msg.n];
+    if(!existing || !existing.ts || msg.data.ts > existing.ts){
+      toggleItem(msg.n, true, msg.data);
+    }
+    if(isHost) relay(msg, fromConn);
+  } else if(msg.type==='sync'){
+    Object.keys(msg.items||{}).forEach(n=>{
+      const inc = msg.items[n];
+      const existing = state.items[n];
+      if(!existing || !existing.ts || (inc.ts && inc.ts > existing.ts)){
+        state.items[n] = inc;
+      }
+    });
+    saveState();
+    render();
+    if(isHost) relay(msg, fromConn);
+  } else if(msg.type==='call-request'){
+    // only react if this device's linked name matches the target name
+    if(msg.targetName && msg.targetName.toLowerCase() === state.name.toLowerCase() && isLikelyMobile()){
+      showCallBanner(msg.bizName, msg.phone);
+    }
+    if(isHost) relay(msg, fromConn);
+  }
+}
+
+function relay(msg, exceptConn){
+  connections.forEach(c=>{
+    if(c!==exceptConn && c.open) c.send(msg);
+  });
+}
+
+function broadcast(msg){
+  connections.forEach(c=>{ if(c.open) c.send(msg); });
+}
+
+function sendCallRequest(n){
+  const b = BUSINESSES.find(x=>x.n==n);
+  if(!b || !b.phone) return;
+  broadcast({type:'call-request', targetName: state.name, bizName: b.name, phone: b.phone});
+  const tag = document.getElementById('sent-'+n);
+  if(tag){
+    tag.classList.remove('hidden');
+    setTimeout(()=>tag.classList.add('hidden'), 2500);
+  }
+  showToast('Call request sent to your phone');
+}
+
+/* ================= INCOMING CALL BANNER (shown on phone) ================= */
+function showCallBanner(bizName, phone){
+  document.getElementById('callBannerText').textContent = bizName+' — '+phone;
+  document.getElementById('callNowBtn').href = telHref(phone);
+  document.getElementById('callBanner').classList.remove('hidden');
+}
+document.getElementById('callDismissBtn').addEventListener('click', ()=>{
+  document.getElementById('callBanner').classList.add('hidden');
+});
+document.getElementById('callNowBtn').addEventListener('click', ()=>{
+  setTimeout(()=>document.getElementById('callBanner').classList.add('hidden'), 400);
+});
+</script>
+</body>
+</html>
